@@ -38,3 +38,15 @@
 extern int PFerrno;		/* error number of last error */
 extern void PF_Init();
 extern void PF_PrintError();
+
+/* PF layer function declarations */
+extern int PF_CreateFile();
+extern int PF_DestroyFile();
+extern int PF_OpenFile();
+extern int PF_CloseFile();
+extern int PF_GetFirstPage();
+extern int PF_GetNextPage();
+extern int PF_GetThisPage();
+extern int PF_AllocPage();
+extern int PF_DisposePage();
+extern int PF_UnfixPage();

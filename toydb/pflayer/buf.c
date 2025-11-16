@@ -162,10 +162,16 @@ int error;		/* error value returned*/
 			return(PFerrno);
 		}
 
-		/* write out the dirty page */
+		/* write out the dirty page - track physical write */
 		if (tbpage->dirty&&((error=(*writefcn)(tbpage->fd,
 				tbpage->page,&tbpage->fpage))!= PFE_OK))
 			return(error);
+		#ifdef PF_STATS_ENABLED
+		if (tbpage->dirty) {
+			extern void PF_IncPhysicalWrites();
+			PF_IncPhysicalWrites();
+		}
+		#endif
 		tbpage->dirty = FALSE;
 
 		/* unlink from hash table */
@@ -233,8 +239,15 @@ int error;
 			return(error);
 		}
 		
-		/* read the page */
-		if ((error=(*readfcn)(fd,pagenum,&bpage->fpage))!= PFE_OK){
+	/* read the page - track physical read */
+	/* Statistics tracking hook - can be enabled via compile flag */
+	#ifdef PF_STATS_ENABLED
+	extern void PF_IncPhysicalReads();
+	extern void PF_IncBufferMisses();
+	PF_IncPhysicalReads();
+	PF_IncBufferMisses();
+	#endif
+	if ((error=(*readfcn)(fd,pagenum,&bpage->fpage))!= PFE_OK){
 			/* error reading the page. put buffer back into 
 			the free list, and return gracefully */
 			PFbufUnlink(bpage);
@@ -263,6 +276,15 @@ int error;
 		*fpage = &bpage->fpage;
 		PFerrno = PFE_PAGEFIXED;
 		return(PFerrno);
+	}
+	else {
+		/* Page in buffer but not fixed - buffer hit */
+		#ifdef PF_STATS_ENABLED
+		extern void PF_IncLogicalReads();
+		extern void PF_IncBufferHits();
+		PF_IncLogicalReads();
+		PF_IncBufferHits();
+		#endif
 	}
 
 	/* Fix the page in the buffer then return*/
@@ -303,9 +325,14 @@ PFbpage *bpage;
 		return(PFerrno);
 	}
 
-	if (dirty)
+	if (dirty) {
 		/* mark this page dirty */
 		bpage->dirty = TRUE;
+		#ifdef PF_STATS_ENABLED
+		extern void PF_IncLogicalWrites();
+		PF_IncLogicalWrites();
+		#endif
+	}
 	
 	/* unfix the page */
 	bpage->fixed = FALSE;

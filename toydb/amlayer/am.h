@@ -22,8 +22,7 @@ typedef struct am_intheader
 extern int AM_RootPageNum; /* The page number of the root */
 extern int AM_LeftPageNum; /* The page Number of the leftmost leaf */
 extern int AM_Errno; /* last error in AM layer */
-extern char *calloc();
-extern char *malloc();
+/* Note: calloc and malloc are declared in stdlib.h - do not redeclare here */
 
 # define AM_Check if (errVal != PFE_OK) {AM_Errno = AME_PF; return(AME_PF) ;}
 # define AM_si sizeof(int)
@@ -66,3 +65,12 @@ extern char *malloc();
 # define AME_INVALIDATTRTYPE -9
 # define AME_FD -10
 # define AME_INVALIDVALUE -11
+
+/* AM layer function declarations */
+extern int AM_CreateIndex();
+extern int AM_DestroyIndex();
+extern int AM_InsertEntry();
+extern int AM_DeleteEntry();
+extern int AM_OpenIndexScan();
+extern int AM_FindNextEntry();
+extern int AM_CloseIndexScan();

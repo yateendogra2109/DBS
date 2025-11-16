@@ -1,0 +1,4 @@
+Method,Completion_Time,Pages_Accessed,Physical_Reads,Physical_Writes,Num_Records
+Bulk Load,0,35639,10,235,10000
+Incremental Insert,1,35639,10,235,10000
+Bulk Load (Sorted),0,35625,1,227,10000
